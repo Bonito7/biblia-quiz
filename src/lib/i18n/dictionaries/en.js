@@ -306,7 +306,7 @@ export default {
     features: {
       quiz: {
         title: "Varied biblical quizzes",
-        desc: "7 categories and more than 1,300 questions covering the Old and New Testaments: biblical characters, verses and citations, prophecies, geography and chronology.",
+        desc: "7 categories and 1,675 questions covering the Old and New Testaments: biblical characters, verses and citations, prophecies, geography and chronology.",
       },
       scores: {
         title: "Scores & Progression",

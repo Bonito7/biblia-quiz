@@ -306,7 +306,7 @@ export default {
     features: {
       quiz: {
         title: "Quizzes bíblicos variados",
-        desc: "7 categorias e mais de 1 300 perguntas cobrindo o Antigo e o Novo Testamento: personagens bíblicos, versículos e citações, profecias, geografia e cronologia.",
+        desc: "7 categorias e 1 675 perguntas cobrindo o Antigo e o Novo Testamento: personagens bíblicos, versículos e citações, profecias, geografia e cronologia.",
       },
       scores: {
         title: "Pontuações & Progresso",

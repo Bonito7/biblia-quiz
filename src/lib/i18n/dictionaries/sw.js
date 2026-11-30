@@ -306,7 +306,7 @@ export default {
     features: {
       quiz: {
         title: "Micquiz ya Biblia mbalimbali",
-        desc: "Makundi 7 na zaidi ya maswali 1,300 yanayohusu<Testamento la Kale na Testamento Jipya: wahusika wa Biblia, verses na manukuu, mashauri, jiografia na mtiririko wa muda.",
+        desc: "Makundi 7 na maswali 1,675 yanayohusu<Testamento la Kale na Testamento Jipya: wahusika wa Biblia, verses na manukuu, mashauri, jiografia na mtiririko wa muda.",
       },
       scores: {
         title: "Alifu & Maendeleo",
