@@ -90,6 +90,7 @@ export default {
     resumeDesc: "Вы начали эту викторину и остановились на вопросе {question}/{total} ({percent}%).",
     resume: "Продолжить",
     restartFresh: "Начать заново",
+    currentScore: "Текущий счёт: {score}/{answered} ({percent}%)",
   },
 
   results: {
@@ -111,6 +112,8 @@ export default {
 
   scores: {
     yourScores: "Ваши результаты",
+    inProgressTitle: "Незавершённые викторины",
+    inProgressStats: "Вопрос {question}/{total} · Текущий счёт: {score}/{answered} ({percent}%)",
     trackProgress: "Отслеживание прогресса",
     noScores: "Нет сохранённых результатов",
     playQuiz: "Начните викторину, чтобы увидеть свои результаты",

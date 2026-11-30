@@ -92,6 +92,7 @@ export default {
     resumeDesc: "Habías comenzado este cuestionario y te detuviste en la pregunta {question}/{total} ({percent}%).",
     resume: "Reanudar",
     restartFresh: "Reiniciar",
+    currentScore: "Puntuación actual: {score}/{answered} ({percent}%)",
   },
 
   results: {
@@ -113,6 +114,8 @@ export default {
 
   scores: {
     yourScores: "Tus puntuaciones",
+    inProgressTitle: "Cuestionarios en curso",
+    inProgressStats: "Pregunta {question}/{total} · Puntuación actual: {score}/{answered} ({percent}%)",
     trackProgress: "Seguimiento de tu progreso",
     noScores: "No hay puntuaciones guardadas",
     playQuiz: "Comienza un quiz para ver tus resultados",

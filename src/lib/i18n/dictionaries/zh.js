@@ -92,6 +92,7 @@ export default {
     resumeDesc: "您已开始此测验，目前停在第 {question}/{total} 题（{percent}%）。",
     resume: "继续答题",
     restartFresh: "重新开始",
+    currentScore: "当前得分：{score}/{answered}（{percent}%）",
   },
 
   results: {
@@ -113,6 +114,8 @@ export default {
 
   scores: {
     yourScores: "你的分数",
+    inProgressTitle: "进行中的测验",
+    inProgressStats: "第 {question}/{total} 题 · 当前得分：{score}/{answered}（{percent}%）",
     trackProgress: "追踪你的进步",
     noScores: "暂无记录",
     playQuiz: "开始一场问答，看看你的成绩",

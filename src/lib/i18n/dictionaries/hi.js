@@ -91,6 +91,7 @@ export default {
     resumeDesc: "आपने यह क्विज़ शुरू किया था और प्रश्न {question}/{total} ({percent}%) पर रुके थे।",
     resume: "जारी रखें",
     restartFresh: "फिर से शुरू करें",
+    currentScore: "वर्तमान स्कोर: {score}/{answered} ({percent}%)",
   },
 
   results: {
@@ -112,6 +113,8 @@ export default {
 
   scores: {
     yourScores: "आपके स्कोर",
+    inProgressTitle: "जारी क्विज़",
+    inProgressStats: "प्रश्न {question}/{total} · वर्तमान स्कोर: {score}/{answered} ({percent}%)",
     trackProgress: "अपनी प्रगति पर नज़र रखें",
     noScores: "कोई स्कोर दर्ज नहीं है",
     playQuiz: "अपने परिणाम देखने के लिए एक क्विज़ शुरू करें",

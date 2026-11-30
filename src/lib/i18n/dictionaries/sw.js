@@ -92,6 +92,7 @@ export default {
     resumeDesc: "Ulianza jaribio hili na ukasimama kwenye swali la {question}/{total} ({percent}%).",
     resume: "Endelea",
     restartFresh: "Anza upya",
+    currentScore: "Alama ya sasa: {score}/{answered} ({percent}%)",
   },
 
   results: {
@@ -113,6 +114,8 @@ export default {
 
   scores: {
     yourScores: "Alama zako za alifu",
+    inProgressTitle: "Majaribio yanayoendelea",
+    inProgressStats: "Swali {question}/{total} · Alama ya sasa: {score}/{answered} ({percent}%)",
     trackProgress: "Fuatilia maendeleo yako",
     noScores: "Hakuna alifu iliyohifadhiwa",
     playQuiz: "Anza micquiz ili kuona matokeo yako",

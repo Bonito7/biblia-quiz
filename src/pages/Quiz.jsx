@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, PlayCircle, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, PlayCircle, RotateCcw, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categories, questions } from "../lib/quizData";
 import { useTranslation } from "../lib/i18n";
@@ -10,7 +10,7 @@ import { useAuth } from "../lib/AuthContext";
 import QuizCard from "../components/QuizCard";
 
 // Clé localStorage pour une session en cours
-function sessionKey(phone, categoryId, difficulty) {
+export function sessionKey(phone, categoryId, difficulty) {
   const prefix = phone ? `bq_session_${phone}` : "bq_session_guest";
   return `${prefix}_${categoryId}_${difficulty}`;
 }
@@ -35,11 +35,14 @@ export default function Quiz() {
     try { return JSON.parse(localStorage.getItem(SESS_KEY)); } catch { return null; }
   })();
 
+  const savedAnsweredCount = savedSession?.answers?.length || 0;
+  const savedNextIndex = Math.max(savedSession?.currentQuestion || 0, savedAnsweredCount);
+
   const [resumePrompt, setResumePrompt] = useState(
-    savedSession && savedSession.currentQuestion > 0 && savedSession.currentQuestion < categoryQuestions.length
+    Boolean(savedSession && savedNextIndex > 0 && savedNextIndex < categoryQuestions.length)
   );
   const [currentQuestion, setCurrentQuestion] = useState(
-    resumePrompt ? savedSession.currentQuestion : 0
+    resumePrompt ? savedNextIndex : 0
   );
   const [answers, setAnswers] = useState(
     resumePrompt ? (savedSession.answers || []) : []
@@ -47,18 +50,21 @@ export default function Quiz() {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [showResult, setShowResult] = useState(false);
 
-  // Sauvegarder la progression à chaque changement de question
+  // Sauvegarder la progression à chaque changement de question ou réponse
   useEffect(() => {
     if (categoryQuestions.length === 0) return;
     if (resumePrompt) return; // Ne pas écraser pendant qu'on affiche le prompt
+    if (currentQuestion === 0 && answers.length === 0) return;
     try {
       localStorage.setItem(SESS_KEY, JSON.stringify({
-        currentQuestion,
+        categoryId,
+        difficulty,
+        currentQuestion: Math.max(currentQuestion, answers.length),
         answers,
         savedAt: new Date().toISOString(),
       }));
     } catch (e) { /* quota */ }
-  }, [currentQuestion, answers, SESS_KEY, categoryQuestions.length, resumePrompt]);
+  }, [currentQuestion, answers, SESS_KEY, categoryId, difficulty, categoryQuestions.length, resumePrompt]);
 
   const startFresh = () => {
     setCurrentQuestion(0);
@@ -89,7 +95,7 @@ export default function Quiz() {
       localStorage.removeItem(SESS_KEY);
       const allAnswers = [...answers];
       const score = allAnswers.reduce((acc, ans, idx) => {
-        return acc + (ans === categoryQuestions[idx].correct ? 1 : 0);
+        return acc + (categoryQuestions[idx] && ans === categoryQuestions[idx].correct ? 1 : 0);
       }, 0);
       navigate(`/results?category=${categoryId}&score=${score}&total=${categoryQuestions.length}&difficulty=${difficulty}`);
     }
@@ -106,7 +112,13 @@ export default function Quiz() {
 
   // Écran de reprise
   if (resumePrompt) {
-    const progress = Math.round((savedSession.currentQuestion / categoryQuestions.length) * 100);
+    const progress = Math.round((currentQuestion / categoryQuestions.length) * 100);
+    const answeredCount = answers.length;
+    const currentScore = answers.reduce((acc, ans, idx) => {
+      return acc + (categoryQuestions[idx] && ans === categoryQuestions[idx].correct ? 1 : 0);
+    }, 0);
+    const scorePercent = answeredCount > 0 ? Math.round((currentScore / answeredCount) * 100) : 0;
+
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-6">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 text-primary mb-2">
@@ -115,11 +127,25 @@ export default function Quiz() {
         <h2 className="font-heading text-2xl font-bold">{t("quiz.resumeTitle")}</h2>
         <p className="text-muted-foreground">
           {t("quiz.resumeDesc", {
-            question: savedSession.currentQuestion + 1,
+            question: currentQuestion + 1,
             total: categoryQuestions.length,
             percent: progress,
           })}
         </p>
+
+        {answeredCount > 0 && (
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-sm font-medium">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>
+              {t("quiz.currentScore", {
+                score: currentScore,
+                answered: answeredCount,
+                percent: scorePercent,
+              })}
+            </span>
+          </div>
+        )}
+
         <div className="w-full bg-muted rounded-full h-2 max-w-xs mx-auto">
           <div
             className="h-2 rounded-full bg-primary transition-all"

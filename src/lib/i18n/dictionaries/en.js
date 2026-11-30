@@ -92,6 +92,7 @@ export default {
     resumeDesc: "You started this quiz and stopped at question {question}/{total} ({percent}%).",
     resume: "Resume",
     restartFresh: "Start over",
+    currentScore: "Current score: {score}/{answered} ({percent}%)",
   },
 
   results: {
@@ -113,6 +114,8 @@ export default {
 
   scores: {
     yourScores: "Your scores",
+    inProgressTitle: "Quizzes in progress",
+    inProgressStats: "Question {question}/{total} · Current score: {score}/{answered} ({percent}%)",
     trackProgress: "Track your progress",
     noScores: "No scores recorded",
     playQuiz: "Start a quiz to see your results",
