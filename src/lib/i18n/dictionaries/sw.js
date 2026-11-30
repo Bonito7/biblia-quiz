@@ -88,6 +88,10 @@ export default {
     correctTitle: "✨ Bora sana!",
     goodToKnow: "📖 Jua la kujua:",
     categoryNotFound: "Makundi hayakupatikana",
+    resumeTitle: "Jaribio linaendelea",
+    resumeDesc: "Ulianza jaribio hili na ukasimama kwenye swali la {question}/{total} ({percent}%).",
+    resume: "Endelea",
+    restartFresh: "Anza upya",
   },
 
   results: {

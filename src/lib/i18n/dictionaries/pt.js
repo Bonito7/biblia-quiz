@@ -88,6 +88,10 @@ export default {
     correctTitle: "✨ Excelente!",
     goodToKnow: "📖 Bom saber:",
     categoryNotFound: "Categoria não encontrada",
+    resumeTitle: "Quiz em andamento",
+    resumeDesc: "Você começou este quiz e parou na pergunta {question}/{total} ({percent}%).",
+    resume: "Retomar",
+    restartFresh: "Recomeçar",
   },
 
   results: {

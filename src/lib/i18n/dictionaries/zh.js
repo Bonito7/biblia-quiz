@@ -88,6 +88,10 @@ export default {
     correctTitle: "✨ 太棒了！",
     goodToKnow: "📖 小知识：",
     categoryNotFound: "未找到该分类",
+    resumeTitle: "测验进行中",
+    resumeDesc: "您已开始此测验，目前停在第 {question}/{total} 题（{percent}%）。",
+    resume: "继续答题",
+    restartFresh: "重新开始",
   },
 
   results: {

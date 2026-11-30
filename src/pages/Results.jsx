@@ -5,6 +5,11 @@ import { Trophy, RotateCcw, Home, Star, Award, Frown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categories } from "../lib/quizData";
 import { useTranslation } from "../lib/i18n";
+import { useAuth } from "../lib/AuthContext";
+
+function scoresKey(phone) {
+  return phone ? `bibliaQuiz_scores_${phone}` : "bibliaQuiz_scores";
+}
 
 export default function Results() {
   const navigate = useNavigate();
@@ -12,9 +17,11 @@ export default function Results() {
   const categoryId = params.get("category");
   const score = parseInt(params.get("score") || "0");
   const total = parseInt(params.get("total") || "0");
+  const difficulty = params.get("difficulty") || "debutant";
   const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
   const [saved, setSaved] = useState(false);
   const { lang, t } = useTranslation();
+  const { phone } = useAuth();
 
   const category = categories.find(c => c.id === categoryId);
   const categoryName = category ? t(`categories.${category.id}.name`) : null;
@@ -22,11 +29,13 @@ export default function Results() {
   useEffect(() => {
     if (!saved && category && total > 0 && categoryName) {
       try {
-        const existing = JSON.parse(localStorage.getItem('bibliaQuiz_scores') || '[]');
+        const key = scoresKey(phone);
+        const existing = JSON.parse(localStorage.getItem(key) || '[]');
         const newEntry = {
           id: Date.now().toString(),
           category: categoryName,
           categoryId,
+          difficulty,
           lang,
           score,
           total_questions: total,
@@ -36,13 +45,13 @@ export default function Results() {
         existing.unshift(newEntry);
         // Keep last 200 entries max
         if (existing.length > 200) existing.splice(200);
-        localStorage.setItem('bibliaQuiz_scores', JSON.stringify(existing));
+        localStorage.setItem(key, JSON.stringify(existing));
         setSaved(true);
       } catch (e) {
         console.error('Failed to save score:', e);
       }
     }
-  }, [saved, category, score, total, percentage, categoryName, lang, categoryId]);
+  }, [saved, category, score, total, percentage, categoryName, lang, categoryId, difficulty, phone]);
 
   const getResultMessage = () => {
     if (percentage >= 90) return { icon: Trophy, text: t("results.exceptional"), subtitle: t("results.exceptionalSub"), color: "text-amber-500" };

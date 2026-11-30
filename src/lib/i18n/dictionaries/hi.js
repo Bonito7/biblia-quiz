@@ -87,6 +87,10 @@ export default {
     correctTitle: "✨ बहुत बढ़िया!",
     goodToKnow: "📖 जानने योग्य बात:",
     categoryNotFound: "श्रेणी नहीं मिली",
+    resumeTitle: "क्विज़ जारी है",
+    resumeDesc: "आपने यह क्विज़ शुरू किया था और प्रश्न {question}/{total} ({percent}%) पर रुके थे।",
+    resume: "जारी रखें",
+    restartFresh: "फिर से शुरू करें",
   },
 
   results: {

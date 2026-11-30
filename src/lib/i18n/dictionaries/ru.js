@@ -86,6 +86,10 @@ export default {
     correctTitle: "✨ Отлично!",
     goodToKnow: "📖 Полезно знать:",
     categoryNotFound: "Категория не найдена",
+    resumeTitle: "Викторина не завершена",
+    resumeDesc: "Вы начали эту викторину и остановились на вопросе {question}/{total} ({percent}%).",
+    resume: "Продолжить",
+    restartFresh: "Начать заново",
   },
 
   results: {

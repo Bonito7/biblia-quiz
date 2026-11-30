@@ -3,20 +3,40 @@ import { motion } from "framer-motion";
 import { Trophy, Medal, TrendingUp } from "lucide-react";
 import PullToRefresh from "../components/PullToRefresh";
 import { useTranslation } from "../lib/i18n";
+import { useAuth } from "../lib/AuthContext";
+
+function scoresKey(phone) {
+  return phone ? `bibliaQuiz_scores_${phone}` : "bibliaQuiz_scores";
+}
 
 export default function Scores() {
   const [scores, setScores] = useState([]);
   const [loading, setLoading] = useState(true);
   const { lang, t, locale } = useTranslation();
+  const { phone } = useAuth();
 
   const fetchScores = useCallback(async () => {
     try {
-      const data = JSON.parse(localStorage.getItem('bibliaQuiz_scores') || '[]');
+      const key = scoresKey(phone);
+      // Migration : si des scores existent sous la clé anonyme et qu'on est connecté,
+      // on les absorbe dans le profil et on vide la clé anonyme.
+      if (phone) {
+        const legacy = JSON.parse(localStorage.getItem("bibliaQuiz_scores") || "[]");
+        if (legacy.length > 0) {
+          const existing = JSON.parse(localStorage.getItem(key) || "[]");
+          const merged = [...legacy, ...existing]
+            .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+            .slice(0, 200);
+          localStorage.setItem(key, JSON.stringify(merged));
+          localStorage.removeItem("bibliaQuiz_scores");
+        }
+      }
+      const data = JSON.parse(localStorage.getItem(key) || "[]");
       setScores(data);
     } catch {
       setScores([]);
     }
-  }, []);
+  }, [phone]);
 
   useEffect(() => {
     fetchScores().finally(() => setLoading(false));

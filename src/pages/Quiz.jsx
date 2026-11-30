@@ -1,12 +1,19 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, PlayCircle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categories, questions } from "../lib/quizData";
 import { useTranslation } from "../lib/i18n";
 import { useTranslatedQuestions } from "../lib/content";
+import { useAuth } from "../lib/AuthContext";
 import QuizCard from "../components/QuizCard";
+
+// Clé localStorage pour une session en cours
+function sessionKey(phone, categoryId, difficulty) {
+  const prefix = phone ? `bq_session_${phone}` : "bq_session_guest";
+  return `${prefix}_${categoryId}_${difficulty}`;
+}
 
 export default function Quiz() {
   const navigate = useNavigate();
@@ -14,16 +21,57 @@ export default function Quiz() {
   const urlParams = new URLSearchParams(window.location.search);
   const difficulty = urlParams.get('difficulty') || 'debutant';
   const { lang, t } = useTranslation();
+  const { phone } = useAuth();
 
   const category = categories.find(c => c.id === categoryId);
   const { content: translated } = useTranslatedQuestions(lang, categoryId);
   const allQuestions = (translated && translated[categoryId]) || questions[categoryId] || {};
   const categoryQuestions = allQuestions[difficulty] || [];
 
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [answers, setAnswers] = useState([]);
+  const SESS_KEY = sessionKey(phone, categoryId, difficulty);
+
+  // Lire la session sauvegardée
+  const savedSession = (() => {
+    try { return JSON.parse(localStorage.getItem(SESS_KEY)); } catch { return null; }
+  })();
+
+  const [resumePrompt, setResumePrompt] = useState(
+    savedSession && savedSession.currentQuestion > 0 && savedSession.currentQuestion < categoryQuestions.length
+  );
+  const [currentQuestion, setCurrentQuestion] = useState(
+    resumePrompt ? savedSession.currentQuestion : 0
+  );
+  const [answers, setAnswers] = useState(
+    resumePrompt ? (savedSession.answers || []) : []
+  );
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [showResult, setShowResult] = useState(false);
+
+  // Sauvegarder la progression à chaque changement de question
+  useEffect(() => {
+    if (categoryQuestions.length === 0) return;
+    if (resumePrompt) return; // Ne pas écraser pendant qu'on affiche le prompt
+    try {
+      localStorage.setItem(SESS_KEY, JSON.stringify({
+        currentQuestion,
+        answers,
+        savedAt: new Date().toISOString(),
+      }));
+    } catch (e) { /* quota */ }
+  }, [currentQuestion, answers, SESS_KEY, categoryQuestions.length, resumePrompt]);
+
+  const startFresh = () => {
+    setCurrentQuestion(0);
+    setAnswers([]);
+    setSelectedAnswer(null);
+    setShowResult(false);
+    setResumePrompt(false);
+    localStorage.removeItem(SESS_KEY);
+  };
+
+  const resumeSession = () => {
+    setResumePrompt(false);
+  };
 
   const handleAnswer = (answerIdx) => {
     setSelectedAnswer(answerIdx);
@@ -37,6 +85,8 @@ export default function Quiz() {
       setSelectedAnswer(null);
       setShowResult(false);
     } else {
+      // Quiz terminé : effacer la session et naviguer vers les résultats
+      localStorage.removeItem(SESS_KEY);
       const allAnswers = [...answers];
       const score = allAnswers.reduce((acc, ans, idx) => {
         return acc + (ans === categoryQuestions[idx].correct ? 1 : 0);
@@ -50,6 +100,42 @@ export default function Quiz() {
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
         <p className="text-muted-foreground mb-4">{t("quiz.categoryNotFound")}</p>
         <Button onClick={() => navigate("/")}>{t("notFound.home")}</Button>
+      </div>
+    );
+  }
+
+  // Écran de reprise
+  if (resumePrompt) {
+    const progress = Math.round((savedSession.currentQuestion / categoryQuestions.length) * 100);
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-6">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 text-primary mb-2">
+          <PlayCircle className="w-8 h-8" />
+        </div>
+        <h2 className="font-heading text-2xl font-bold">{t("quiz.resumeTitle")}</h2>
+        <p className="text-muted-foreground">
+          {t("quiz.resumeDesc", {
+            question: savedSession.currentQuestion + 1,
+            total: categoryQuestions.length,
+            percent: progress,
+          })}
+        </p>
+        <div className="w-full bg-muted rounded-full h-2 max-w-xs mx-auto">
+          <div
+            className="h-2 rounded-full bg-primary transition-all"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <Button size="lg" className="gap-2 rounded-xl" onClick={resumeSession}>
+            <PlayCircle className="w-4 h-4" />
+            {t("quiz.resume")}
+          </Button>
+          <Button size="lg" variant="outline" className="gap-2 rounded-xl" onClick={startFresh}>
+            <RotateCcw className="w-4 h-4" />
+            {t("quiz.restartFresh")}
+          </Button>
+        </div>
       </div>
     );
   }
