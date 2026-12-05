@@ -45,7 +45,7 @@ function loadInProgressSessions(phone) {
       }
     }
   }
-  return list.sort((a, b) => new Date(b.savedAt || 0) - new Date(a.savedAt || 0));
+  return list.sort((a, b) => new Date(b.savedAt || 0).getTime() - new Date(a.savedAt || 0).getTime());
 }
 
 export default function Scores() {
@@ -65,7 +65,7 @@ export default function Scores() {
         if (legacy.length > 0) {
           const existing = JSON.parse(localStorage.getItem(key) || "[]");
           const merged = [...legacy, ...existing]
-            .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+            .sort((a, b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime())
             .slice(0, 200);
           localStorage.setItem(key, JSON.stringify(merged));
           localStorage.removeItem("bibliaQuiz_scores");

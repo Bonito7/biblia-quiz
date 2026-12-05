@@ -1,7 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { findActiveAccount, isActiveAccount } from '@/lib/payment';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 const STORAGE_KEY_PHONE = 'bibliaQuiz_phone';
 const BACKEND_URL = import.meta.env.VITE_PAYMENT_BACKEND_URL || '';
