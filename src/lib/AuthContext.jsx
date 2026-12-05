@@ -4,7 +4,9 @@ import { findActiveAccount, isActiveAccount } from '@/lib/payment';
 const AuthContext = createContext(null);
 
 const STORAGE_KEY_PHONE = 'bibliaQuiz_phone';
-const BACKEND_URL = import.meta.env.VITE_PAYMENT_BACKEND_URL || '';
+const BACKEND_URL =
+  import.meta.env.VITE_PAYMENT_BACKEND_URL ||
+  (import.meta.env.PROD ? 'https://jeko-payment-backend.onrender.com' : '');
 
 export const AuthProvider = ({ children }) => {
   const [phone, setPhone] = useState(null);

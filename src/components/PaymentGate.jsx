@@ -34,7 +34,9 @@ export default function PaymentGate({ children }) {
     try {
       setIsInitiating(true);
       setErrorMessage(null);
-      const backendUrl = import.meta.env.VITE_PAYMENT_BACKEND_URL || '';
+      const backendUrl =
+        import.meta.env.VITE_PAYMENT_BACKEND_URL ||
+        (import.meta.env.PROD ? 'https://jeko-payment-backend.onrender.com' : '');
 
       const response = await fetch(`${backendUrl}/api/payments/initiate`, {
         method: 'POST',
